@@ -12,7 +12,7 @@ installing into the shared Steam folder or starting the game. Everything in-game
 
 | Level | Status | What it proves | What it does not prove |
 |---|---|---|---|
-| Pure-logic tests (`make test`, 84 NUnit tests, zero game DLLs) | **Passed** | Planner rules, conservation, quality order, role classification, private-tag matching, UI allowlist, lock staging/rollback, protocol framing and bounds, handshake, request/replay state machines, scripted two-guest races | Anything involving the engine |
+| Pure-logic tests (`make test`, 85 NUnit tests, zero game DLLs) | **Passed** | Planner rules, conservation, quality order, role classification, private-tag matching, UI allowlist, lock staging/rollback, protocol framing and bounds, handshake, request/replay state machines, scripted two-guest races | Anything involving the engine |
 | `Release -warnaserror` build | **Passed** | Every game, Unity, Netcode, Harmony and BepInEx signature the mod references exists in the inspected build | Runtime loading, patch attachment |
 | Static inspection | **Done** | Patch targets and private members exist with the names and parameters used (listed in the repo-local skill) | That they behave as read at runtime |
 | Zip hygiene (`make zip-check`) | **Passed** | POSIX entry paths, only `QolCraft.dll` + `version.txt` + `LICENSE.txt`, run label and `DisplayVersion` stamped | Installability in a real game folder |

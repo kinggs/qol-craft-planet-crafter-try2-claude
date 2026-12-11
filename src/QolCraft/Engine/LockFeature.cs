@@ -128,8 +128,15 @@ namespace QolCraft.Engine
             {
                 return;
             }
-            Flush(SaveKey.ForLocalSave(saveFileName));
-            CoopSession.BroadcastSaveNotice();
+            // The game also writes a hidden backup autosave under another file name. That file gets
+            // its own sidecar, but only a save of the file being played commits the staged locks.
+            string key = SaveKey.ForLocalSave(saveFileName);
+            bool playedSave = key == _sessionKey;
+            Flush(key, playedSave);
+            if (playedSave)
+            {
+                CoopSession.BroadcastSaveNotice();
+            }
         }
 
         /// <summary>Guest: the host reported a save.</summary>
@@ -137,11 +144,11 @@ namespace QolCraft.Engine
         {
             if (_sessionKey != null)
             {
-                Flush(_sessionKey);
+                Flush(_sessionKey, true);
             }
         }
 
-        private static void Flush(string key)
+        private static void Flush(string key, bool commit)
         {
             try
             {
@@ -157,7 +164,8 @@ namespace QolCraft.Engine
                         }
                     }
                 }
-                string text = Store.Commit(backpack != null ? carried : null);
+                ICollection<int> carriedOrNull = backpack != null ? carried : null;
+                string text = commit ? Store.Commit(carriedOrNull) : Store.Peek(carriedOrNull);
                 string path = SidecarPath(key);
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 string temp = path + ".tmp";

@@ -58,6 +58,19 @@ namespace QolCraft.Tests
         }
 
         [Test]
+        public void Peek_WritesABackupSidecarWithoutCommitting()
+        {
+            var store = new LockStore();
+            store.Toggle(7);
+            store.Toggle(9);
+            string backup = store.Peek(new[] { 9 });
+
+            Assert.That(LockStore.Parse(backup), Is.EqualTo(new[] { 9 }));
+            Assert.That(store.IsLocked(7), Is.True, "peeking never prunes");
+            Assert.That(store.IsDirty, Is.True, "the save being played is still unsaved");
+        }
+
+        [Test]
         public void Parse_ToleratesGarbageAndMissingFile()
         {
             Assert.That(LockStore.Parse(null), Is.Empty);

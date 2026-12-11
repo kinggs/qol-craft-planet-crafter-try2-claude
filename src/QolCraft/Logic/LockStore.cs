@@ -67,6 +67,23 @@ namespace QolCraft.Logic
             return Serialize(_committed);
         }
 
+        /// <summary>
+        /// Sidecar text for a save written under a different file name (the game's hidden backup
+        /// autosave). Does not change what counts as committed for the save being played.
+        /// </summary>
+        public string Peek(ICollection<int> carriedIds)
+        {
+            var ids = new List<int>();
+            foreach (int id in _live)
+            {
+                if (carriedIds == null || carriedIds.Contains(id))
+                {
+                    ids.Add(id);
+                }
+            }
+            return Serialize(ids);
+        }
+
         public static string Serialize(IEnumerable<int> ids)
         {
             var sorted = new List<int>(ids);

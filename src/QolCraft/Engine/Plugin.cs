@@ -19,6 +19,8 @@ namespace QolCraft.Engine
 
         public static readonly string DisplayVersion = BuildInfo.Compose(BuildStamp.SemVer, BuildStamp.Stamp);
 
+        private float _nextErrorLog;
+
         private void Awake()
         {
             Instance = this;
@@ -65,9 +67,10 @@ namespace QolCraft.Engine
             }
             catch (Exception e)
             {
-                // One line, not one per frame.
-                if (Time.frameCount % 600 == 0)
+                // At most one line every ten seconds, never one per frame.
+                if (Time.unscaledTime >= _nextErrorLog)
                 {
+                    _nextErrorLog = Time.unscaledTime + 10f;
                     Log.LogError("Update failed: " + e);
                 }
             }
