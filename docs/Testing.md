@@ -7,18 +7,42 @@
 **Build under test:** the zip in `dist/`; its exact `DisplayVersion` is line 1 of the packaged
 `QolCraft/version.txt` and is part of the zip filename.
 
-**This build has never been installed or launched.** The run's parallel guardrail forbade
-installing into the shared Steam folder or starting the game. Everything in-game is unverified.
+**The current build has not been launched.** The parallel guardrail forbids this agent from
+installing into the shared Steam folder or starting the game; live results below come from the
+coordinator.
+
+### Round 1 — coordinator live playtest of `0.2.0+b3.3e1f400` (save `QolTest-1`, game v2.208)
+
+| Area | Result |
+|---|---|
+| Options → QoL-Craft tab | **Worked.** Rendered cleanly, `STATUS` showed the build, toggles, sliders and `DebugLogging` persisted. |
+| HUD toasts | **Worked.** Fit the native toast box and were visible over the open Inventory. |
+| Patches / performance | **Worked.** Zero Harmony errors; warm scan 0.050–0.065 ms. |
+| Quick Deposit / restock (`G`) | **Failed — blocker.** `scan constructed=207 inReach=29 communal=0 producers=0`; `Container1` and `Container2` were classified `Excluded`. |
+
+Cause: vanilla lockers carry `InventorySetFirstItemAsLinked` (their icon screen), and the
+classifier excluded every `Inventory*` behaviour it did not list. Fixed in round 2 against a
+table of every inventory-bearing prefab read from the installed game's asset data
+(`tests/QolCraft.Tests/PrefabFixtures.cs`). `Vegetube2` and `VegetubeOutside1` are growers and
+stay excluded on purpose.
+
+### Round 2 — this build
+
+Changes: classifier fix above; display stands now excluded; the classification debug line now
+carries the reason and component names; default targets are Water 1 / Oxygen 1 / Food 1 /
+Purify 0. **Not yet launched: the fix is proven against prefab data and unit tests only.**
+An existing `qolcraft.planetcrafter.cfg` keeps the old targets of 2 — delete it (or run
+`scripts/install.sh --yes --fresh`) to get the new defaults.
 
 | Level | Status | What it proves | What it does not prove |
 |---|---|---|---|
-| Pure-logic tests (`make test`, 85 NUnit tests, zero game DLLs) | **Passed** | Planner rules, conservation, quality order, role classification, private-tag matching, UI allowlist, lock staging/rollback, protocol framing and bounds, handshake, request/replay state machines, scripted two-guest races | Anything involving the engine |
+| Pure-logic tests (`make test`, 103 NUnit tests, zero game DLLs) | **Passed** | Planner rules, conservation, quality order, role classification, private-tag matching, UI allowlist, lock staging/rollback, protocol framing and bounds, handshake, request/replay state machines, scripted two-guest races | Anything involving the engine |
 | `Release -warnaserror` build | **Passed** | Every game, Unity, Netcode, Harmony and BepInEx signature the mod references exists in the inspected build | Runtime loading, patch attachment |
 | Static inspection | **Done** | Patch targets and private members exist with the names and parameters used (listed in the repo-local skill) | That they behave as read at runtime |
 | Zip hygiene (`make zip-check`) | **Passed** | POSIX entry paths, only `QolCraft.dll` + `version.txt` + `LICENSE.txt`, run label and `DisplayVersion` stamped | Installability in a real game folder |
 | Headless boot | **Not run** | — | — |
-| Stage A — boot, Options UI, telemetry | **Pending coordinator testing** | — | — |
-| Stage B — solo functional script | **Pending coordinator testing** | — | — |
+| Stage A — boot, Options UI, telemetry | **Passed in round 1** on `0.2.0+b3.3e1f400` (coordinator); re-check on this build | Tab, STATUS, persistence, toasts, no patch errors | — |
+| Stage B — solo functional script | **Failed in round 1** (lockers excluded); **pending re-test** on this build | — | — |
 | Stage C — vanilla save safety | **Pending coordinator testing** | — | — |
 | Stage D — live co-op matrix | **Pending coordinator testing** | — | — |
 
@@ -29,19 +53,21 @@ codec and replay cache against an in-test inventory model; they are not a live t
 
 Ordered by how likely they are to need a fix, so the coordinator knows where to look first.
 
-1. **Options → QoL-Craft tab layout.** The tab is cloned at runtime from whichever Options tab
+1. **Options → QoL-Craft tab layout.** *(Round 1: rendered cleanly — resolved.)* The tab is cloned at runtime from whichever Options tab
    contains a `ScrollRect` (preferring one named `…Game…`), and rows are cloned from the first
    real toggle and slider found. The prefab hierarchy could not be inspected statically, so
    spacing, label placement and the header text size are guesses. If cloning fails the log says
    so in one line and the mod still works from its `.cfg`.
-2. **Toast placement.** Summaries use the game's side-notification list
+2. **Toast placement.** *(Round 1: visible over the open Inventory — resolved.)* Summaries use the game's side-notification list
    (`InformationsDisplayer`). Whether it is visible while the Inventory or Container screen is
    open is unknown.
 3. **Lock badge art.** The badge reuses the sprite from the slot's native lock image, tinted
    gold. If that object carries no sprite the badge is a plain gold square.
-4. **Producer classification.** Roles come from component names on the prefab. A producer that
-   carries an unrecognised `Inventory…` behaviour is excluded (safe, but then Stage B5 fails for
-   that machine). Enable `DebugLogging`: each prefab logs `classified <group> as <role>` once.
+4. **Container classification.** Now pinned to the real prefab table, but the placed object may
+   carry components the prefab does not. With `DebugLogging` on, each prefab type logs once:
+   `classified Container1 as CommunalStorage (plain storage) playerBuilt=True
+   opensAsContainer=True components=[…]`. Expect `communal` and `producers` above 0 in the
+   `scan` line near lockers and a water collector.
 5. **Busy detection baseline.** Count-based (see the skill). Needs Stage D to confirm.
 
 ## Live checklist (qol-craft `playbook/live-testing-guide.md`)

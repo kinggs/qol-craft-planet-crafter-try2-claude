@@ -21,15 +21,15 @@ world loadable in vanilla, because nothing is written into the save.
 |---|---|---|
 | `STO-4`, `INP-3` | **Quick Deposit** (`G`) | Deposits carried items into nearby player-built storage that **already holds the same item**. Works in the world and on the Inventory and Container screens; blocked in Chat, rename boxes, Pause, Options and every other window. Reports what moved and what was blocked: `Deposited 7: Iron x7 (full: Iron x3)`. |
 | `STO-5` | **Bidirectional Target-Stock Restock** | The same key press then tops Oxygen, Water, Food (and optionally Purify) back up to per-category targets. Quality is data-driven from the game's own restore value, highest first; lower-tier extras are deposited first. Reports `low stock: Water x1` and `backpack full for restock`. |
-| `STO-5` | **3-role Asymmetric Producer Pull** | Every container is classified `Excluded`, `CommunalStorage` (push + pull) or `ProducerOutput` (pull only: generators such as water collectors, and auto-crafters). Producers are drained before equal-quality lockers and are never deposited into. Growers, recipe converters, shredders, optimisers, drone stations, rockets and any unrecognised machine are excluded. |
+| `STO-5` | **3-role Asymmetric Producer Pull** | Every container is classified `Excluded`, `CommunalStorage` (push + pull) or `ProducerOutput` (pull only: generators such as water collectors, and auto-crafters). Producers are drained before equal-quality lockers and are never deposited into. Growers, recipe converters, shredders, bins, optimisers, drone stations, rockets, display stands, item-filtered containers and any unrecognised machine are excluded. |
 | `STO-6` | **Per-container exclusion** | A container whose text label contains `[private]` or the bare whole word `private` (case-insensitive: `Private`, `Iron (private)`) is skipped for deposit and restock. `Deprived` does not match. |
 | `INV-2` | **`Alt+Click` item locking** | Locks one carried item (gold border + padlock badge, icon stays bright and usable). Locked items never deposit and count toward target stock. Locks live in a **per-save sidecar** under `BepInEx/config/QolCraft/locks/`, staged in memory and written **only from the game's save hook**, so quitting without saving rolls them back with the world. Zero custom save data. |
 | — | **Options → QoL-Craft tab** | Cloned from the game's own controls, with a live `STATUS` header (build, run label, solo/co-op sync state, lock count). |
 | — | **Telemetry** | Startup banner, one-line outcome per action on host and guest, and opt-in `DebugLogging` with scan counts and `Stopwatch` timings. |
 | — | **Co-op protocol** | Opt-in `Hello`/`HelloAck` over Netcode named messages carrying the auto-stamped `DisplayVersion`. The host never sends first, so vanilla peers see no custom traffic. Guests send intent; the host validates, clamps, executes atomically and replies. |
 
-Defaults: reach `20 m`, line of sight off (matches vanilla base automation), targets Oxygen 2 /
-Water 2 / Food 2 / Purify 0, producer pull on.
+Defaults: reach `20 m`, line of sight off (matches vanilla base automation), targets Water 1 /
+Oxygen 1 / Food 1 / Purify 0, producer pull on.
 
 ## Install (coordinator, one build at a time)
 

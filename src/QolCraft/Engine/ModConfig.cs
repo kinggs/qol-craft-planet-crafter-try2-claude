@@ -41,9 +41,9 @@ namespace QolCraft.Engine
                 "After depositing, top consumables back up to the target stocks below.");
             PullFromProducers = file.Bind("Restock", "PullFromProducers", true,
                 "Allow restock to pull finished outputs from output-only machines (water collectors, auto-crafters). Never pushes into them.");
-            TargetOxygen = BindTarget(file, "TargetOxygen", 2, "Oxygen capsules to keep in the backpack.");
-            TargetWater = BindTarget(file, "TargetWater", 2, "Water bottles to keep in the backpack.");
-            TargetFood = BindTarget(file, "TargetFood", 2, "Food items to keep in the backpack (best quality first).");
+            TargetOxygen = BindTarget(file, "TargetOxygen", 1, "Oxygen capsules to keep in the backpack.");
+            TargetWater = BindTarget(file, "TargetWater", 1, "Water bottles to keep in the backpack.");
+            TargetFood = BindTarget(file, "TargetFood", 1, "Food items to keep in the backpack (best quality first).");
             TargetPurify = BindTarget(file, "TargetPurify", 0, "Purification items to keep. Progression-optional, so 0 by default.");
 
             DebugLogging = file.Bind("Debug", "DebugLogging", false,

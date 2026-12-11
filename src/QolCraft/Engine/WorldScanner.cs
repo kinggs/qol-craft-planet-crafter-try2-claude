@@ -13,6 +13,8 @@ namespace QolCraft.Engine
     internal static class WorldScanner
     {
         private static readonly Dictionary<int, ContainerRole> RoleCache = new Dictionary<int, ContainerRole>();
+        private static readonly HashSet<int> LoggedRoles = new HashSet<int>();
+        private static readonly Dictionary<int, string> RoleNotes = new Dictionary<int, string>();
         private static readonly Dictionary<int, KeyValuePair<StockCategory, int>> ItemCache = new Dictionary<int, KeyValuePair<StockCategory, int>>();
         private static readonly List<string> NameBuffer = new List<string>();
 
@@ -183,6 +185,11 @@ namespace QolCraft.Engine
             int hash = wo.GetGroup().stableHashCode;
             if (RoleCache.TryGetValue(hash, out ContainerRole cached))
             {
+                // Roles cached before DebugLogging was switched on are still explained once.
+                if (Plugin.DebugEnabled && LoggedRoles.Add(hash) && RoleNotes.TryGetValue(hash, out string note))
+                {
+                    Plugin.Debug(note);
+                }
                 return cached;
             }
             GameObject go = wo.GetGameObject();
@@ -204,9 +211,19 @@ namespace QolCraft.Engine
                     opensAsContainer = true;
                 }
             }
-            ContainerRole role = ContainerClassifier.Classify(wo.GetGroup() is GroupConstructible, wo.HasLinkedInventory(), opensAsContainer, NameBuffer);
+            // Cached per prefab type, so it must not depend on this one object's inventory link;
+            // the scan loop has already required a linked inventory.
+            bool playerBuilt = wo.GetGroup() is GroupConstructible;
+            ContainerRole role = ContainerClassifier.Classify(playerBuilt, true, opensAsContainer, NameBuffer, out string reason);
             RoleCache[hash] = role;
-            Plugin.Debug("classified " + wo.GetGroup().GetId() + " as " + role);
+            var distinct = new SortedSet<string>(NameBuffer, System.StringComparer.Ordinal);
+            RoleNotes[hash] = "classified " + wo.GetGroup().GetId() + " as " + role + " (" + reason + ") playerBuilt=" + playerBuilt
+                + " opensAsContainer=" + opensAsContainer
+                + " components=[" + string.Join(",", distinct) + "]";
+            if (Plugin.DebugEnabled && LoggedRoles.Add(hash))
+            {
+                Plugin.Debug(RoleNotes[hash]);
+            }
             return role;
         }
 

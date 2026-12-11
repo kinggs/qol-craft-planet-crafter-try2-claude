@@ -34,7 +34,7 @@ namespace QolCraft.Tests
         [Test]
         public void Classifier_LockerIsCommunal()
         {
-            Assert.That(ContainerClassifier.Classify(true, true, true, new[] { "InventoryAssociatedProxy", "ActionOpenable", "WorldObjectText", "InventoryShowContent" }),
+            Assert.That(ContainerClassifier.Classify(true, true, true, new[] { "InventoryAssociatedProxy", "ActionOpenable", "WorldObjectText", "TextProxy", "InventorySetFirstItemAsLinked", "LinkedGroupsProxy" }),
                 Is.EqualTo(ContainerRole.CommunalStorage));
         }
 
@@ -55,6 +55,9 @@ namespace QolCraft.Tests
         [TestCase("MachineDroneStation")]
         [TestCase("MachineRocketBackAndForthTrade")]
         [TestCase("InventoryLockContent")]
+        [TestCase("InventoryShowContent")]
+        [TestCase("InventoryChangeMaterial")]
+        [TestCase("InventoryBehaviourAddedByAFutureUpdate")]
         [TestCase("InventoryFromScene")]
         [TestCase("InventoryAuthorizedGroups")]
         [TestCase("WorldUnitGenerationViaInventory")]
@@ -63,6 +66,81 @@ namespace QolCraft.Tests
         {
             Assert.That(ContainerClassifier.Classify(true, true, true, new[] { "InventoryAssociated", "ActionOpenable", hazard }),
                 Is.EqualTo(ContainerRole.Excluded));
+        }
+
+        // Hand-declared expectations for the real prefab table of game build 27285103. Every
+        // inventory-bearing prefab not named here must be Excluded (growers, converters,
+        // shredders, bins, display stands, filtered containers, rockets, world loot).
+        private static readonly string[] ExpectedCommunal =
+        {
+            "Container1", "Container2", "Container3", "Locker1", "Fridge1", "Counter1", "Counter2", "Vault1",
+            "Escape_Pod_Interplanetary", "Escape_Pod_InterplanetaryWithCraftingStation",
+        };
+
+        private static readonly string[] ExpectedProducers =
+        {
+            "AutoCrafter1", "Biodome2", "Ecosystem1", "GasExtractor1", "GasExtractor2", "HarvestingRobot1",
+            "LightningCollector1", "LightningCollector2", "LightningCollector3", "MagnetarWaterCollector1",
+            "OreExtractor1", "OreExtractor2", "OreExtractor3", "PlasmaCollector1", "PlasmaCollector2",
+            "PlasmaCollector3", "PlasmaCollector4", "ReactivableFoodGenerator", "ReactivableOreExtractor2Aluminium",
+            "ReactivableOreExtractor2Ice", "ReactivableOreExtractor2RocketReactor", "SilkGenerator1",
+            "ToxicWaterCollector1", "ToxicWaterCollector2", "ToxicWaterCollector3", "WaterCollector1",
+            "WaterCollector2", "WaterLifeCollector1",
+        };
+
+        [Test]
+        public void Classifier_MatchesEveryRealPrefabOfTheInspectedBuild()
+        {
+            var communal = new System.Collections.Generic.List<string>();
+            var producers = new System.Collections.Generic.List<string>();
+            foreach (var prefab in PrefabFixtures.All)
+            {
+                ContainerRole role = ContainerClassifier.Classify(true, true, prefab.Opens, prefab.Components.Split(' '), out string reason);
+                Assert.That(reason, Is.Not.Empty, prefab.Name);
+                if (role == ContainerRole.CommunalStorage)
+                {
+                    communal.Add(prefab.Name);
+                }
+                else if (role == ContainerRole.ProducerOutput)
+                {
+                    producers.Add(prefab.Name);
+                }
+            }
+
+            Assert.That(PrefabFixtures.All.Length, Is.GreaterThan(100), "fixture table went missing");
+            Assert.That(communal, Is.EquivalentTo(ExpectedCommunal));
+            Assert.That(producers, Is.EquivalentTo(ExpectedProducers));
+        }
+
+        [TestCase("Destructor1")]
+        [TestCase("Trashcan1")]
+        [TestCase("RecyclingMachine")]
+        [TestCase("VegetableGrower1")]
+        [TestCase("VegeTube2")]
+        [TestCase("VegetubeOutside1")]
+        [TestCase("GeneticManipulator1")]
+        [TestCase("GeneticExtractor1")]
+        [TestCase("OreBreaker1")]
+        [TestCase("DisplayCase")]
+        [TestCase("Beehive1")]
+        [TestCase("WorldCanister")]
+        [TestCase("DroneStation1")]
+        public void Classifier_KeepsRealHazardPrefabsExcluded(string name)
+        {
+            var prefab = System.Array.Find(PrefabFixtures.All, p => p.Name == name);
+            Assert.That(prefab.Name, Is.EqualTo(name), "prefab missing from the fixture table");
+            Assert.That(ContainerClassifier.Classify(true, true, prefab.Opens, prefab.Components.Split(' ')), Is.EqualTo(ContainerRole.Excluded));
+        }
+
+        [Test]
+        public void Classifier_ExplainsItsVerdict()
+        {
+            ContainerClassifier.Classify(true, true, true, new[] { "ActionOpenable", "InventoryAuthorizedGroups" }, out string hazard);
+            ContainerClassifier.Classify(true, true, true, new[] { "ActionOpenable", "MachineNew" }, out string unknown);
+            ContainerClassifier.Classify(true, false, true, new[] { "ActionOpenable" }, out string noInventory);
+            Assert.That(hazard, Is.EqualTo("hazard InventoryAuthorizedGroups"));
+            Assert.That(unknown, Is.EqualTo("unrecognised machine MachineNew"));
+            Assert.That(noInventory, Is.EqualTo("no linked inventory"));
         }
 
         [Test]

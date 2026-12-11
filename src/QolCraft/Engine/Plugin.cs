@@ -76,9 +76,11 @@ namespace QolCraft.Engine
             }
         }
 
+        internal static bool DebugEnabled => Cfg != null && Cfg.DebugLogging.Value;
+
         internal static void Debug(string message)
         {
-            if (Cfg != null && Cfg.DebugLogging.Value)
+            if (DebugEnabled)
             {
                 Log.LogInfo("[debug] " + message);
             }
