@@ -9,7 +9,7 @@ namespace QolCraft.Tests
         [TestCase("[private]", true)]
         [TestCase("Private", true)]
         [TestCase("Iron (private)", true)]
-        [TestCase("kenny's PRIVATE stash", true)]
+        [TestCase("my PRIVATE stash", true)]
         [TestCase("ore [PRIVATE] 2", true)]
         [TestCase("Deprived", false)]
         [TestCase("privateer", false)]
