@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <!-- Line 1 of version.txt is the semver; the build stamp (b<count>.<sha>) is generated at build time. -->
+    <QolSemVer>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt')), '^[0-9A-Za-z.\-]+').Value)</QolSemVer>
+    <QolRunLabel>try2-claude</QolRunLabel>
+    <Version>$(QolSemVer)</Version>
+    <Nullable>disable</Nullable>
+    <Deterministic>true</Deterministic>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,3 @@
+0.2.0
+run-label: try2-claude
+qol-craft: 0ef7ef00e8db212bd35176218c8355bb45f4f51d
